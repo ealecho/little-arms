@@ -81,6 +81,7 @@ var list = [
     { name: "client.setting.interface.active_panes.fade", title: "Fade Inactive Panes", category: "Settings", keys: "" },
 
     { name: "client.sidebar.toggle", title: "Toggle Sidebar", category: "View", keys: "Ctrl+Shift+/" },
+    { name: "client.view.zen.toggle", title: "Toggle Zen Mode", category: "View", keys: "Ctrl+Alt+/" },
     { name: "client.sidebar.activity.toggle", title: "Toggle Activity", category: "View", keys: "Ctrl+." },
     { name: "client.sidebar.activity.by_session", title: "Show Activity by Session", category: "View", keys: "" },
     { name: "client.sidebar.activity.by_priority", title: "Show Activity by Priority", category: "View", keys: "" },

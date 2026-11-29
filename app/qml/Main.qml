@@ -77,8 +77,8 @@ Window {
     readonly property string layoutMode: Desktop.quick ? "above" : Prefs.toolbarLayout
     readonly property string toolbarMode: Desktop.quick ? Prefs.quickToolbar : Prefs.toolbarBehavior
     readonly property bool vertical: layoutMode === "left" || layoutMode === "right"
-    readonly property bool toolbarHidden: toolbarMode === "hidden"
-    readonly property bool toolbarHoverMode: toolbarMode === "hover"
+    readonly property bool toolbarHidden: Prefs.zenMode || toolbarMode === "hidden"
+    readonly property bool toolbarHoverMode: !Prefs.zenMode && toolbarMode === "hover"
     property bool toolbarHovered: false
     property bool toolbarRevealed: false
     readonly property bool toolbarHoverPinned: sidebar.pointerHovered || topBar.pointerHovered
@@ -266,7 +266,7 @@ Window {
         "client.navigate.back": true, "client.navigate.forward": true,
         "client.scroll.page_up": true, "client.scroll.page_down": true,
         "client.sidebar.activity.toggle": true, "client.sidebar.filter.focus": true,
-        "client.tab_style.toggle": true, "client.sidebar.toggle": true, "client.toolbar.reveal": true,
+        "client.tab_style.toggle": true, "client.sidebar.toggle": true, "client.view.zen.toggle": true, "client.toolbar.reveal": true,
         "client.font.increase": true, "client.font.decrease": true, "client.font.reset": true
     })
     function sequencesFor(actionName, defaults) {
@@ -1151,8 +1151,13 @@ Window {
             return;
         }
         case "client.sidebar.toggle":
-            if (vertical) Prefs.sidebarVisible = !Prefs.sidebarVisible;
+            if (Prefs.zenMode) { Prefs.zenMode = false; root.toolbarRevealed = false; if (vertical) Prefs.sidebarVisible = true; else { Prefs.toolbarLayout = "left"; Prefs.sidebarVisible = true; } }
+            else if (vertical) Prefs.sidebarVisible = !Prefs.sidebarVisible;
             else { Prefs.toolbarLayout = "left"; Prefs.sidebarVisible = true; }
+            return;
+        case "client.view.zen.toggle":
+            Prefs.zenMode = !Prefs.zenMode;
+            root.toolbarRevealed = false;
             return;
         case "client.sidebar.filter.focus":
             if (!vertical) Prefs.toolbarLayout = "left";
@@ -1486,11 +1491,12 @@ Window {
         }
         refusePaste: message => linkNotice.failure(message, "Too big to paste")
         pasteClipboard: target => root.pasteClipboard(target, false)
-        readonly property real sideInset: root.sidebarTakesSpace ? sidebar.width : Style.gap
-        x: root.sidebarTakesSpace && root.layoutMode === "left" ? sidebar.width : Style.gap
-        y: root.barTakesSpace && !root.barAtBottom ? topBar.height : Style.gap
-        width: root.width - sideInset - Style.gap
-        height: root.height - (root.barTakesSpace ? topBar.height : Style.gap) - Style.gap
+        readonly property real outerGap: Prefs.zenMode ? 0 : Style.gap
+        readonly property real sideInset: root.sidebarTakesSpace ? sidebar.width : outerGap
+        x: root.sidebarTakesSpace && root.layoutMode === "left" ? sidebar.width : outerGap
+        y: root.barTakesSpace && !root.barAtBottom ? topBar.height : outerGap
+        width: root.width - sideInset - outerGap
+        height: root.height - (root.barTakesSpace ? topBar.height : outerGap) - outerGap
         view: root.view
         blocks: root.blocks
         fontSize: root.fontSize
@@ -2140,6 +2146,7 @@ Window {
     Shortcut { context: Qt.ApplicationShortcut; sequences: root.sequencesFor("pane.move.down", ["Ctrl+Alt+Shift+Down"]); enabled: sequences.length > 0 && !root.shortcutsOff; onActivated: root.run("pane.move.down") }
     Shortcut { context: Qt.ApplicationShortcut; autoRepeat: false; sequences: root.sequencesFor("client.tab_style.toggle", ["Ctrl+Shift+S"]); enabled: sequences.length > 0 && !root.shortcutsOff; onActivated: root.run("client.tab_style.toggle") }
     Shortcut { context: Qt.ApplicationShortcut; autoRepeat: false; sequences: root.sequencesFor("client.sidebar.toggle", ["Ctrl+Shift+/"]); enabled: sequences.length > 0 && !root.shortcutsOff; onActivated: root.run("client.sidebar.toggle") }
+    Shortcut { context: Qt.ApplicationShortcut; autoRepeat: false; sequences: root.sequencesFor("client.view.zen.toggle", ["Ctrl+Alt+/"]); enabled: sequences.length > 0 && !root.shortcutsOff; onActivated: root.run("client.view.zen.toggle") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: root.sequencesFor("client.tab.next", ["Ctrl+Tab", "Ctrl+PgDown", "Ctrl+Shift+]", "Ctrl+}"]); enabled: sequences.length > 0 && !root.shortcutsOff; onActivated: if (!root.moveInList(1)) root.run("client.tab.next") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: root.sequencesFor("client.tab.previous", ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+PgUp", "Ctrl+Shift+[", "Ctrl+{"]); enabled: sequences.length > 0 && !root.shortcutsOff; onActivated: if (!root.moveInList(-1)) root.run("client.tab.previous") }
     // Alt+Left and Alt+Right stay with the terminal (word moves in shells

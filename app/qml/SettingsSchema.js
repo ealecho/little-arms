@@ -109,6 +109,8 @@ var rows = [
     { key: "sidebarVisible", page: "interface", section: "Window", control: "switch",
       title: "Show sidebar", desc: "Show the sidebar in the Left and Right toolbar layouts.",
       showIf: function (p) { return p.toolbarLayout === "left" || p.toolbarLayout === "right"; } },
+    { key: "zenMode", page: "interface", section: "Window", control: "switch",
+      title: "Zen mode", desc: "Hide toolbar, pane headers, borders, and outer margins for an edge-to-edge terminal." },
     { key: "sidebarWidth", page: "interface", section: "Window", control: "slider", min: 200, max: 360, step: 4,
       unit: "px", title: "Sidebar width", desc: "How wide the sidebar is in the Left and Right toolbar layouts.",
       showIf: function (p) { return p.toolbarLayout === "left" || p.toolbarLayout === "right"; } },

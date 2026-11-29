@@ -35,7 +35,7 @@ Item {
     signal paneDragEnded()
     signal cardRemoved(var card)
 
-    readonly property real gap: Style.gap
+    readonly property real gap: Prefs.zenMode ? 1 : Style.gap
     readonly property var activeWindow: {
         if (!view || !view.windows) return null;
         for (let i = 0; i < view.windows.length; i++)

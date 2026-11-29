@@ -15,6 +15,7 @@ Settings {
     property string tabIconColorMode: "always"        // always, active_pane, active_tab, never
     property int tabIconCount: 3                      // 0..5
     property bool sidebarVisible: true
+    property bool zenMode: false
     property real sidebarWidth: 240
     property int sidebarTextSize: 0                   // 0 = system, 11..16 px
     property bool showsNavigationButtons: false

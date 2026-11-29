@@ -56,7 +56,8 @@ Item {
     // window has focus.
     readonly property bool lit: focused && (Window.active || !Prefs.usesInactivePaneStylesInInactiveWindows)
     readonly property real surfaceOpacity: lit ? 1 : Math.max(0, Math.min(1, Prefs.inactivePaneSurfaceOpacity))
-    readonly property string headerMode: Desktop.quick ? Prefs.quickToolbar : Prefs.paneHeaderVisibility || "always"
+    readonly property bool zenPane: Prefs.zenMode && !floatingPane
+    readonly property string headerMode: zenPane ? "hidden" : (Desktop.quick ? Prefs.quickToolbar : Prefs.paneHeaderVisibility || "always")
     readonly property bool headerShown: headerMode === "always" || floatingPane
                                         || (headerMode === "hover" && (hover.hovered || term.copyMode))
     // Whether the header has its own strip above the terminal. A hover
@@ -155,10 +156,10 @@ Item {
     }
 
     readonly property bool multiFloating: floatingPane && outerEdges !== 15
-    readonly property real tlRadius: !floatingPane || ((outerEdges & 3) === 3) ? Style.radius : 0
-    readonly property real trRadius: !floatingPane || ((outerEdges & 6) === 6) ? Style.radius : 0
-    readonly property real blRadius: !floatingPane || ((outerEdges & 9) === 9) ? Style.radius : 0
-    readonly property real brRadius: !floatingPane || ((outerEdges & 12) === 12) ? Style.radius : 0
+    readonly property real tlRadius: zenPane ? 0 : (!floatingPane || ((outerEdges & 3) === 3) ? Style.radius : 0)
+    readonly property real trRadius: zenPane ? 0 : (!floatingPane || ((outerEdges & 6) === 6) ? Style.radius : 0)
+    readonly property real blRadius: zenPane ? 0 : (!floatingPane || ((outerEdges & 9) === 9) ? Style.radius : 0)
+    readonly property real brRadius: zenPane ? 0 : (!floatingPane || ((outerEdges & 12) === 12) ? Style.radius : 0)
 
     Rectangle {
         id: body
@@ -168,7 +169,7 @@ Item {
         bottomLeftRadius: card.blRadius
         bottomRightRadius: card.brRadius
         color: card.surface
-        border.width: Prefs.highlightFocusedPane && card.focused ? 2 : 1
+        border.width: card.zenPane ? 0 : (Prefs.highlightFocusedPane && card.focused ? 2 : 1)
         border.color: Prefs.highlightFocusedPane && card.focused ? Style.activeBorderColor
                     : card.floatingPane && !card.multiFloating ? Style.t.popoverBorder
                     : Qt.tint(Style.t.chrome, Qt.alpha(Style.t.cardBorder, card.surfaceOpacity))
@@ -627,7 +628,7 @@ Item {
 
     Rectangle {
         id: zoomControl
-        visible: card.zoomed && !card.headerShown
+        visible: card.zoomed && !card.headerShown && !card.zenPane
         z: 3
         anchors.top: parent.top
         anchors.right: parent.right
