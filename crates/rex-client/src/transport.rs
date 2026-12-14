@@ -309,6 +309,19 @@ impl Endpoint {
     pub(crate) async fn websocket_with_auth(
         &self, path: &str, subprotocol: &'static str, auth: Option<SshAuth>,
     ) -> Result<WebSocketStream<BoxIo>> {
+        let (request, io) = self.websocket_transport_with_auth(path, subprotocol, auth).await?;
+        let (ws, _) = tokio_tungstenite::client_async(request, io).await?;
+        Ok(ws)
+    }
+
+    /// Connect the transport and prepare the request for the WebSocket upgrade.
+    pub(crate) async fn websocket_transport(&self, path: &str, subprotocol: &'static str) -> Result<(Request<()>, BoxIo)> {
+        self.websocket_transport_with_auth(path, subprotocol, None).await
+    }
+
+    async fn websocket_transport_with_auth(
+        &self, path: &str, subprotocol: &'static str, auth: Option<SshAuth>,
+    ) -> Result<(Request<()>, BoxIo)> {
         let (io, url, account): (BoxIo, String, Option<String>) = match self {
             Endpoint::Unix(socket) => (Box::new(UnixStream::connect(socket).await?), format!("ws://localhost{path}"), None),
             Endpoint::Ssh { .. } => (Box::new(self.ssh_stdio(auth).await?), format!("ws://localhost{path}"), None),
@@ -342,8 +355,7 @@ impl Endpoint {
             }
         };
         let request = request(&url, subprotocol, account.as_deref())?;
-        let (ws, _) = tokio_tungstenite::client_async(request, io).await?;
-        Ok(ws)
+        Ok((request, io))
     }
 
     async fn ssh_stdio(&self, auth: Option<SshAuth>) -> Result<ChildIo> {
